@@ -103,13 +103,13 @@ export const vibes = [
   {
     title: 'Higanbana',
     sub: '彼岸花',
-    status: 'built',
+    status: 'live',
     year: '2026',
     blurb:
       'A moonlit field of white spider lilies rendered as ~1M GPU points. Move through it and the flowers bloom crimson from base to tip, shedding embers.',
     stack: ['Three.js', 'GLSL', 'Bloom', 'Vite'],
     thumb: 'lilies',
-    url: null,
+    url: 'https://higanbana-zeta.vercel.app/',
     repo: null,
   },
   {
