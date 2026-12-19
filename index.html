@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Enkhmunkh — Mobile + Fullstack Developer</title>
+    <meta name="description" content="Portfolio of Enkhmunkh Enkhbayar — mobile + fullstack developer. Selected work and a live lab of vibecoded experiments." />
+    <meta name="theme-color" content="#0a0e0c" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500;700&family=Silkscreen&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <canvas id="life-bg" aria-hidden="true"></canvas>
+    <div class="grade" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <div id="boot" aria-hidden="true"><pre id="boot-log"></pre></div>
+
+    <header class="nav">
+      <a href="#top" class="logo" data-scramble>EMU/26</a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="#work" data-scramble>Work</a>
+        <a href="#lab" data-scramble>Vibe Lab</a>
+        <a href="#about" data-scramble>About</a>
+        <a href="#contact" data-scramble>Contact</a>
+      </nav>
+      <a class="nav-cta" href="/Enkhmunkh-Resume.pdf" target="_blank" rel="noopener"><span data-scramble>Resume</span> ↗</a>
+    </header>
+
+    <main>
+      <!-- ───────── HERO ───────── -->
+      <section class="hero" id="top">
+        <div class="hero-stage" id="stage" data-mode="voxel">
+          <canvas id="ascii-canvas" aria-label="ASCII render of Conway's Game of Life"></canvas>
+        </div>
+
+        <div class="hud pixel" aria-hidden="true">
+          <div><span>GEN</span><b id="hud-gen">00000</b></div>
+          <div><span>POP</span><b id="hud-pop">0000</b></div>
+          <div><span>GPU</span><b id="hud-gpu">…</b></div>
+          <div><span>FPS</span><b id="hud-fps">--</b></div>
+        </div>
+
+        <div class="mode-toggle pixel" role="group" aria-label="Render mode">
+          <button data-mode="voxel" class="on">Voxel</button>
+          <button data-mode="ascii">ASCII</button>
+        </div>
+
+        <div class="hero-copy">
+          <p class="kicker pixel reveal">[ Mobile + Fullstack Developer ]</p>
+          <h1 class="hero-name reveal">Enkh<em>munkh</em></h1>
+          <p class="hero-tag reveal">Where innovation meets creativity in the world of web design and development.</p>
+        </div>
+
+        <div class="hero-foot pixel">
+          <span>Portfolio N°02</span>
+          <span class="hide-sm">Hover the grid to seed life · click to drop an R-pentomino</span>
+          <a href="#work">Scroll ↓</a>
+        </div>
+      </section>
+
+      <div class="marquee pixel" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+
+      <!-- ───────── WORK ───────── -->
+      <section class="section" id="work">
+        <header class="section-head">
+          <span class="section-idx pixel">01</span>
+          <h2 class="section-title reveal">Selected <em>Work</em></h2>
+          <p class="section-note">Products shipped across education, health and the public good — for students, patients and thousands of employees.</p>
+        </header>
+        <div id="work-list"></div>
+      </section>
+
+      <!-- ───────── VIBE LAB ───────── -->
+      <section class="section lab" id="lab">
+        <header class="section-head">
+          <span class="section-idx pixel">02</span>
+          <h2 class="section-title reveal">Vibe <em>Lab</em></h2>
+          <p class="section-note">What I'm vibecoding right now. Small, fast, strange experiments — prompted, broken, fixed and shipped with AI pair programmers.</p>
+        </header>
+        <div class="lab-grid">
+          <div class="terminal">
+            <div class="term-bar pixel"><i></i><i></i><i></i><span>~/vibing — zsh</span></div>
+            <pre id="term"></pre>
+          </div>
+          <div class="vibes" id="vibes"></div>
+        </div>
+      </section>
+
+      <!-- ───────── ABOUT ───────── -->
+      <section class="section" id="about">
+        <header class="section-head">
+          <span class="section-idx pixel">03</span>
+          <h2 class="section-title reveal">Experience <em>&amp; Skills</em></h2>
+        </header>
+        <div class="about-grid">
+          <figure class="portrait">
+            <canvas id="portrait" width="720" height="900" aria-label="Portrait of Enkhmunkh"></canvas>
+            <figcaption class="pixel">Hover to resolve</figcaption>
+          </figure>
+          <div>
+            <ol class="timeline" id="timeline"></ol>
+            <div class="skills" id="skills"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ───────── CONTACT ───────── -->
+      <section class="section contact" id="contact">
+        <span class="section-idx pixel">04</span>
+        <h2 class="contact-title reveal">Let's build<br /><em>something odd.</em></h2>
+        <button class="email" id="email" type="button"><span id="email-text"></span><span class="email-hint pixel">Click to copy</span></button>
+        <div class="contact-cols">
+          <div>
+            <p class="col-label pixel">Elsewhere</p>
+            <ul class="link-list" id="socials"></ul>
+          </div>
+          <div>
+            <p class="col-label pixel">Archive (v1)</p>
+            <ul class="link-list" id="archive"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer pixel">
+      <span>© <span id="year"></span> Enkhmunkh</span>
+      <span>Rendered on <b id="foot-gpu">…</b> · bg gen <b id="foot-gen">0</b></span>
+      <a href="#top">Back to top ↑</a>
+    </footer>
+
+    <div class="preview" id="preview" aria-hidden="true"><canvas width="720" height="480"></canvas><span class="preview-tag pixel"></span></div>
+    <div class="cursor" id="cursor" aria-hidden="true"><span class="pixel"></span></div>
+    <div class="toast pixel" id="toast" role="status"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
