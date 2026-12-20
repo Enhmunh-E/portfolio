@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ASCII Yolka</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#020614; --panel:#070d22; --line:#16224a; --dim:#6f82b3; --txt:#d4ddf5; --gold:#f5c451; --red:#ff3b3b; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--txt);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+  body { display:flex; align-items:center; justify-content:center; }
+  .frame { width:min(96vw, 62vh); display:flex; flex-direction:column;
+    border:1px solid var(--line); background:#020719; }
+  .stage { position:relative; }
+  canvas { display:block; width:100%; height:auto; }
+  .hud { position:absolute; font-size:11px; color:var(--dim); line-height:1.5; pointer-events:none; }
+  .hud.tl { left:10px; bottom:8px; }
+  .hud.tr { right:10px; top:8px; color:var(--gold); }
+  .bar { display:flex; justify-content:space-between; font-size:11px; padding:6px 10px;
+    border-top:1px solid var(--line); background:var(--panel); color:var(--txt); }
+  .bar .run { color:var(--gold); }
+  .code { height:24vh; overflow:hidden; background:var(--panel); font-size:11px; line-height:16px;
+    position:relative; }
+  .code pre { margin:0; padding:4px 0; }
+  .ln { display:block; white-space:pre; padding-right:10px; }
+  .ln.cur { background:#161d2b; }
+  .no { display:inline-block; width:38px; text-align:right; padding-right:12px; color:#3a4456; }
+  .c { color:#5b6b80; font-style:italic } .s { color:#a5d6a7 } .n { color:#f5a05a }
+  .k { color:#c792ea } .f { color:#82aaff }
+  .hint { position:fixed; bottom:8px; right:12px; font-size:11px; color:#3a4456; }
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="stage">
+    <canvas id="cv"></canvas>
+    <div class="hud tr" id="clock">● t 00.00s</div>
+    <div class="hud tl">
+      <div>@ascii.yolka</div>
+      <div id="stats">rotation 0.0°&nbsp;&nbsp;&nbsp;lights 0</div>
+    </div>
+  </div>
+  <div class="bar"><span>christmas_tree.py</span><span class="run" id="fps">● connecting…</span></div>
+  <div class="code"><pre id="code"></pre></div>
+</div>
+<div class="hint">G: toggle glow</div>
+
+<script>
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const buf = document.createElement('canvas');
+const bctx = buf.getContext('2d');
+const CH = 14;                         // cell height in canvas pixels
+let glow = true, CW = 0, cols = 0, rows = 0;
+const glowSupported = 'filter' in ctx;
+
+function setup(w, h, aspect) {
+  cols = w; rows = h; CW = CH / aspect;
+  cv.width = buf.width = Math.round(w * CW);
+  cv.height = buf.height = h * CH;
+  bctx.font = `bold ${CH - 2}px ui-monospace, Menlo, monospace`;
+  bctx.textAlign = 'center';
+  bctx.textBaseline = 'middle';
+}
+
+function draw(d) {
+  if (d.w !== cols || d.h !== rows) setup(d.w, d.h, d.aspect);
+  const rgb = Uint8Array.from(atob(d.rgb), c => c.charCodeAt(0));
+  bctx.fillStyle = '#020719';
+  bctx.fillRect(0, 0, buf.width, buf.height);
+  const s = d.chars;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (ch === ' ') continue;
+    const r = rgb[i*3], g = rgb[i*3+1], b = rgb[i*3+2];
+    if (r + g + b < 30) continue;
+    bctx.fillStyle = `rgb(${r},${g},${b})`;
+    bctx.fillText(ch, (i % cols + 0.5) * CW, ((i / cols | 0) + 0.5) * CH);
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.filter = 'none';
+  ctx.drawImage(buf, 0, 0);
+  if (glow && glowSupported) {          // bloom: add a blurred copy on top
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.filter = 'blur(6px)';
+    ctx.globalAlpha = 0.9;
+    ctx.drawImage(buf, 0, 0);
+    ctx.filter = 'blur(2px)';
+    ctx.globalAlpha = 0.5;
+    ctx.drawImage(buf, 0, 0);
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ---- HUD + fps
+let frames = 0, last = performance.now(), fps = 0;
+const clock = document.getElementById('clock'), stats = document.getElementById('stats'),
+      fpsEl = document.getElementById('fps');
+
+const es = new EventSource('/stream');
+es.onmessage = e => {
+  const d = JSON.parse(e.data);
+  draw(d);
+  frames++;
+  const now = performance.now();
+  if (now - last > 500) { fps = Math.round(frames * 1000 / (now - last)); frames = 0; last = now; }
+  clock.textContent = `● t ${d.t.toFixed(2).padStart(5, '0')}s`;
+  stats.innerHTML = `rotation ${d.rotation.toFixed(1)}°&nbsp;&nbsp;&nbsp;lights ${d.lights}&nbsp;&nbsp;&nbsp;points ${d.points}`;
+  fpsEl.textContent = `● running · ${fps} fps`;
+};
+es.onerror = () => { fpsEl.textContent = '● disconnected (is the Python server running?)'; };
+
+addEventListener('keydown', e => { if (e.key.toLowerCase() === 'g') glow = !glow; });
+
+// ---- scrolling source code panel, like the reel
+const KW = /\b(def|class|return|for|in|if|else|elif|import|from|as|while|try|except|with|lambda|not|and|or|True|False|None|pass)\b/g;
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function hl(line) {
+  const hash = line.indexOf('#');
+  let code = line, cmt = '';
+  if (hash >= 0 && !/["']/.test(line.slice(0, hash))) { code = line.slice(0, hash); cmt = line.slice(hash); }
+  code = esc(code)
+    .replace(/("[^"]*"|'[^']*')/g, '\u0001s$1\u0002')
+    .replace(/\b(\d+\.?\d*)\b/g, '\u0001n$1\u0002')
+    .replace(KW, '\u0001k$1\u0002')
+    .replace(/\b([a-z_][a-z0-9_]*)(?=\()/gi, '\u0001f$1\u0002')
+    .replace(/\u0001(\w)/g, '<span class="$1">').replace(/\u0002/g, '</span>');
+  return code + (cmt ? `<span class="c">${esc(cmt)}</span>` : '');
+}
+fetch('/source').then(r => r.text()).then(src => {
+  const lines = src.split('\n');
+  const pre = document.getElementById('code');
+  pre.innerHTML = lines.map((l, i) =>
+    `<span class="ln"><span class="no">${i + 1}</span>${hl(l)}</span>`).join('');
+  const els = pre.children, box = pre.parentElement;
+  let cur = 0;
+  setInterval(() => {
+    els[cur].classList.remove('cur');
+    cur = (cur + 1) % els.length;
+    els[cur].classList.add('cur');
+    box.scrollTop = Math.max(0, els[cur].offsetTop - box.clientHeight / 3);
+  }, 450);
+});
+</script>
+</body>
+</html>

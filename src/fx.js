@@ -133,6 +133,47 @@ export function startThumb(canvas, kind) {
         ctx.fillRect(px | 0, py | 0, sz, sz);
       }
     };
+  } else if (kind === 'yolka') {
+    // tiny ASCII tree: frosty needles, twinkling garland, ruby star, falling snow
+    const cols = 32, rows = 13, cw = W / cols, ch = H / rows;
+    const LIGHTS = ['#ff4040', '#ffd840', '#40f060', '#4080ff', '#ff8020'];
+    const snow = Array.from({ length: 40 }, () => [Math.random() * cols, Math.random() * rows, 0.03 + Math.random() * 0.05]);
+    const seeds = Array.from({ length: cols * rows }, () => Math.random());
+    draw = () => {
+      t += 0.05;
+      ctx.fillStyle = '#020719';
+      ctx.fillRect(0, 0, W, H);
+      ctx.font = '700 8px "JetBrains Mono", monospace';
+      ctx.textBaseline = 'top';
+      for (let y = 1; y < rows - 1; y++) {
+        const half = (y / (rows - 1)) * cols * 0.36;
+        for (let x = 0; x < cols; x++) {
+          const dx = Math.abs(x - cols / 2 + 0.5);
+          if (dx > half) continue;
+          const sd = seeds[y * cols + x];
+          if (sd < 0.14) {
+            ctx.fillStyle = LIGHTS[(sd * 100) % 5 | 0];
+            ctx.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(t * 2 + sd * 40));
+            ctx.fillText('o', x * cw, y * ch);
+          } else {
+            const lit = 0.45 + 0.55 * Math.max(0, Math.cos((x - cols / 2) * 0.3 + t * 0.8));
+            ctx.fillStyle = `rgb(${(150 + 105 * lit) | 0},${(170 + 85 * lit) | 0},255)`;
+            ctx.globalAlpha = 0.5 + 0.5 * lit;
+            ctx.fillText('.:*#x+'[(sd * 6) | 0], x * cw, y * ch);
+          }
+        }
+      }
+      ctx.globalAlpha = 0.7 + 0.3 * Math.sin(t * 3);
+      ctx.fillStyle = '#ff3040';
+      ctx.fillText('*', (cols / 2 - 0.5) * cw, 0);
+      ctx.globalAlpha = 0.8;
+      ctx.fillStyle = '#d8e2ff';
+      for (const s of snow) {
+        s[1] = (s[1] + s[2]) % rows;
+        ctx.fillRect(s[0] * cw, s[1] * ch, 1, 1);
+      }
+      ctx.globalAlpha = 1;
+    };
   } else {
     const chars = ' .:-=+*#%@';
     const cols = 32, rows = 12;

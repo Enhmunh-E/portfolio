@@ -100,7 +100,7 @@ export const works = [
 //   slug    unique id, used in the URL: /lab/?p=<slug>
 //   status  'live' | 'built' | 'wip' | 'next'
 //   kind    'html' | 'python' | 'external'   (shown as a badge)
-//   thumb   'lilies' | 'life' | 'noise' (generative) OR an image path like '/lab/projects/<slug>/thumb.png'
+//   thumb   'lilies' | 'life' | 'yolka' | 'noise' (generative) OR an image path like '/lab/projects/<slug>/thumb.png'
 //   embed   what runs inside the lab player (an iframe):
 //             your own project  → '/lab/projects/<slug>/index.html'
 //             a deployed site   → 'https://…'  (must allow being framed)
@@ -108,6 +108,21 @@ export const works = [
 //   url     link for "Open ↗" (null hides it)
 //   repo    link for "Source ↗" (null hides it)
 export const vibes = [
+  {
+    slug: 'yolka',
+    title: 'ASCII Yolka',
+    sub: 'ёлка · numpy',
+    status: 'live',
+    kind: 'python',
+    year: '2026',
+    blurb:
+      'A rotating 3D point-cloud New Year tree — matryoshkas, ruby stars, rockets, icicles and a Soviet bulb garland — rasterised to coloured ASCII by numpy, 30 fps, right in your browser.',
+    stack: ['Python', 'NumPy', 'Pyodide', 'Canvas'],
+    thumb: 'yolka',
+    embed: '/lab/projects/yolka/index.html',
+    url: null,
+    repo: null,
+  },
   {
     slug: 'higanbana',
     title: 'Higanbana',
@@ -170,6 +185,8 @@ export const vibes = [
 
 // Lines typed out in the Vibe Lab terminal.
 export const vibeLog = [
+  '> python3 christmas_tree.py',
+  '  31,630 points · 30 fps · ёлка ok',
   '> npm run dev -- higanbana',
   '  1,000,000 petals … bloom shader ok',
   '> python3 life.py --target=wasm',
