@@ -1,0 +1,19 @@
+/* Optional shared look for lab projects (dark royal-green, mono).
+   Link it from a project with: <link rel="stylesheet" href="../_shared/lab-project.css" /> */
+@import url('https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap');
+:root { --bg: #05070a; --ink: #dde5e0; --dim: #87948d; --line: rgba(221,229,224,.18); --jade: #9be0bb; }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--ink); font: 13px/1.6 'JetBrains Mono', ui-monospace, monospace; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 24px; display: grid; gap: 14px; }
+header { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; }
+h1 { margin: 0; font: 400 40px/1 'Instrument Serif', serif; letter-spacing: -.02em; }
+h1 small { font: 400 11px 'JetBrains Mono', monospace; color: var(--dim); margin-left: 6px; }
+.controls { display: flex; gap: 6px; }
+button { font: inherit; font-size: 11px; color: var(--ink); background: none; border: 1px solid var(--line); padding: 7px 12px; cursor: pointer; }
+button:hover { border-color: var(--jade); color: var(--jade); }
+canvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); image-rendering: pixelated; cursor: crosshair; touch-action: none; }
+.stats { margin: 0; color: var(--jade); font-size: 11px; }
+details { border: 1px solid var(--line); }
+summary { padding: 8px 12px; cursor: pointer; color: var(--dim); }
+pre { margin: 0; padding: 12px; overflow: auto; font: 12px/1.6 'JetBrains Mono', monospace; }
+.console { color: var(--dim); border-left: 2px solid var(--jade); padding: 4px 12px; min-height: 1.6em; }

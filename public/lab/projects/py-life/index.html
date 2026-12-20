@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PyLife — Python in the browser</title>
+    <link rel="stylesheet" href="../_shared/lab-project.css" />
+    <!-- Pyodide: CPython compiled to WebAssembly -->
+    <script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <h1>PyLife <small>Game of Life · pure Python</small></h1>
+        <div class="controls">
+          <button id="toggle">Pause</button>
+          <button id="random">Random</button>
+          <button id="clear">Clear</button>
+        </div>
+      </header>
+
+      <canvas id="board"></canvas>
+      <p id="stats" class="stats">booting python…</p>
+
+      <details>
+        <summary>main.py</summary>
+        <pre id="source"></pre>
+      </details>
+      <pre id="console" class="console"></pre>
+    </main>
+
+    <script>
+      // Generic Python runner: loads Pyodide, then runs ./main.py next to this file.
+      const out = document.getElementById('console');
+      const log = (s) => (out.textContent += s + '\n');
+
+      (async () => {
+        try {
+          const src = await (await fetch('main.py')).text();
+          document.getElementById('source').textContent = src;
+
+          const pyodide = await loadPyodide();
+          pyodide.setStdout({ batched: log });
+          pyodide.setStderr({ batched: log });
+          // For third-party packages, uncomment:
+          // await pyodide.loadPackage(['numpy']);
+          await pyodide.runPythonAsync(src);
+        } catch (err) {
+          log(String(err));
+          document.getElementById('stats').textContent = 'python failed to start — see console below';
+        }
+      })();
+    </script>
+  </body>
+</html>

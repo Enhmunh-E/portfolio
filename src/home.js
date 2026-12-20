@@ -1,14 +1,11 @@
-import './style.css';
-import Lenis from 'lenis';
+// Home page
+import { $, esc, reduced, finePointer, initCommon, observeReveals, toast, typeTerminal } from './common.js';
 import { profile, socials, archiveLinks, works, vibes, vibeLog, experience, skills } from './data.js';
-import { startLifeBackground } from './bg-life.js';
 import { createHero } from './hero.js';
-import { loadImage, pixelReveal, drawPixelated, scramble, startThumb } from './fx.js';
+import { loadImage, pixelReveal, drawPixelated } from './fx.js';
+import { renderCards } from './vibe-cards.js';
 
-const $ = (s, r = document) => r.querySelector(s);
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const finePointer = matchMedia('(hover: hover) and (pointer: fine)').matches;
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+initCommon();
 
 // ── boot sequence ────────────────────────────────────────────
 const bootEl = $('#boot');
@@ -17,7 +14,7 @@ const skipBoot = reduced || sessionStorage.getItem('booted');
 let gpuResolve;
 const gpuReady = new Promise((r) => (gpuResolve = r));
 
-async function boot() {
+(async function boot() {
   if (skipBoot) { bootEl.remove(); document.body.classList.add('ready'); return; }
   const lines = [
     'EMU/OS v2.0 — cold boot',
@@ -43,24 +40,19 @@ async function boot() {
   bootEl.classList.add('out');
   document.body.classList.add('ready');
   setTimeout(() => bootEl.remove(), 700);
-}
-boot();
-
-// ── background life ─────────────────────────────────────────
-const bg = startLifeBackground($('#life-bg'), { reduced });
+})();
 
 // ── hero ────────────────────────────────────────────────────
-const setGpu = (name) => {
-  $('#hud-gpu').textContent = name.toUpperCase();
-  $('#foot-gpu').textContent = name;
-  gpuResolve(name.toUpperCase());
-};
 createHero({
   stage: $('#stage'),
   asciiCanvas: $('#ascii-canvas'),
   hud: { gen: $('#hud-gen'), pop: $('#hud-pop'), fps: $('#hud-fps') },
   reduced,
-  onBackend: setGpu,
+  onBackend: (name) => {
+    $('#hud-gpu').textContent = name.toUpperCase();
+    $('#foot-gpu').textContent = name;
+    gpuResolve(name.toUpperCase());
+  },
 }).then((hero) => {
   const btns = document.querySelectorAll('.mode-toggle button');
   const sync = (m) => btns.forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
@@ -114,7 +106,6 @@ document.querySelectorAll('.work-row').forEach((row) => {
   });
 });
 
-// cursor-following pixel preview (desktop)
 if (finePointer) {
   const pv = $('#preview');
   const pvCanvas = pv.querySelector('canvas');
@@ -146,45 +137,11 @@ if (finePointer) {
   works.forEach((g) => g.projects.forEach((p) => loadImage(p.image).catch(() => {})));
 }
 
-// ── vibe lab ────────────────────────────────────────────────
-const STATUS = { live: 'Live', built: 'Built', wip: 'In progress', next: 'Next' };
-$('#vibes').innerHTML = vibes
-  .map((v, i) => {
-    const links = [
-      v.url && `<a class="vibe-link" href="${esc(v.url)}" ${v.url.startsWith('#') ? '' : 'target="_blank" rel="noopener"'}>Open ↗</a>`,
-      v.repo && `<a class="vibe-link" href="${esc(v.repo)}" target="_blank" rel="noopener">Source ↗</a>`,
-    ].filter(Boolean).join('');
-    return `
-  <article class="vibe ${v.status === 'next' ? 'is-next' : ''} reveal" style="--d:${i * 90}ms">
-    <div class="vibe-thumb"><canvas data-thumb="${esc(v.thumb)}"></canvas><span class="status pixel s-${esc(v.status)}">● ${STATUS[v.status] || v.status}</span></div>
-    <div class="vibe-body">
-      <div class="vibe-top"><h3>${esc(v.title)} <small>${esc(v.sub || '')}</small></h3><span class="pixel vibe-year">${esc(v.year)}</span></div>
-      <p>${esc(v.blurb)}</p>
-      <div class="tags">${v.stack.map((s) => `<span class="tag pixel">${esc(s)}</span>`).join('')}</div>
-      ${links ? `<div class="vibe-links">${links}</div>` : ''}
-    </div>
-  </article>`;
-  })
-  .join('');
-document.querySelectorAll('[data-thumb]').forEach((c) => startThumb(c, c.dataset.thumb));
-
-// terminal typing
-const term = $('#term');
-let typed = false;
-new IntersectionObserver(([e], obs) => {
-  if (!e.isIntersecting || typed) return;
-  typed = true;
-  obs.disconnect();
-  if (reduced) { term.textContent = vibeLog.join('\n'); return; }
-  (async () => {
-    for (const line of vibeLog) {
-      for (const ch of line) { term.textContent += ch; await new Promise((r) => setTimeout(r, line.startsWith('>') ? 28 : 8)); }
-      term.textContent += '\n';
-      await new Promise((r) => setTimeout(r, 260));
-    }
-    term.classList.add('idle');
-  })();
-}, { threshold: 0.4 }).observe(term);
+// ── vibe lab teaser ─────────────────────────────────────────
+const featured = vibes.filter((v) => v.status !== 'next').slice(0, 3);
+renderCards($('#vibes'), featured);
+$('#lab-count').textContent = `${vibes.filter((v) => v.status !== 'next').length} experiments`;
+typeTerminal($('#term'), vibeLog);
 
 // ── about ───────────────────────────────────────────────────
 $('#timeline').innerHTML = experience
@@ -201,93 +158,34 @@ $('#skills').innerHTML = skills
     .join('')}</div></div>`)
   .join('');
 
-// pixelated portrait that resolves on hover
 (async () => {
   const c = $('#portrait');
   const img = await loadImage('/assets/me.webp');
-  const ctx = c.getContext('2d');
-  drawPixelated(ctx, img, c.width, c.height, 36);
+  drawPixelated(c.getContext('2d'), img, c.width, c.height, 36);
   let cancel = () => {};
   const fig = c.parentElement;
   const sharpen = () => { cancel(); cancel = pixelReveal(c, img, { stepMs: 55 }); fig.classList.add('sharp'); };
   const blur = () => { cancel(); cancel = pixelReveal(c, img, { reverse: true, to: 12, stepMs: 40 }); fig.classList.remove('sharp'); };
   fig.addEventListener('pointerenter', sharpen);
   fig.addEventListener('pointerleave', blur);
-  if (!finePointer) {
-    new IntersectionObserver(([e]) => (e.isIntersecting ? sharpen() : null), { threshold: 0.6 }).observe(fig);
-  }
+  if (!finePointer) new IntersectionObserver(([e]) => e.isIntersecting && sharpen(), { threshold: 0.6 }).observe(fig);
 })();
 
 // ── contact ─────────────────────────────────────────────────
 $('#email-text').textContent = profile.email;
-const toast = (msg) => {
-  const t = $('#toast');
-  t.textContent = msg;
-  t.classList.add('on');
-  clearTimeout(t._t);
-  t._t = setTimeout(() => t.classList.remove('on'), 1600);
-};
 $('#email').addEventListener('click', async () => {
   try { await navigator.clipboard.writeText(profile.email); toast('Copied to clipboard ■'); }
   catch { location.href = `mailto:${profile.email}`; }
 });
 const linkRow = (l, sub) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener"><span>${esc(l.label)}</span><em>${esc(sub || '')}</em><b>↗</b></a></li>`;
 $('#socials').innerHTML = socials.map((s) => linkRow(s, s.handle)).join('');
-$('#archive').innerHTML = archiveLinks.map((l) => linkRow(l, 'emu-portfolio.vercel.app')).join('') +
-  linkRow({ label: 'Resume', url: profile.resume }, 'PDF');
+$('#archive').innerHTML =
+  archiveLinks.map((l) => linkRow(l, 'emu-portfolio.vercel.app')).join('') + linkRow({ label: 'Resume', url: profile.resume }, 'PDF');
 
-$('#year').textContent = new Date().getFullYear();
-setInterval(() => ($('#foot-gen').textContent = bg.gen), 1000);
+observeReveals();
 
-// ── smooth scroll ───────────────────────────────────────────
-let lenis = null;
-if (!reduced) {
-  lenis = new Lenis({ lerp: 0.09, smoothWheel: true });
-  const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
-  requestAnimationFrame(raf);
-}
-document.addEventListener('click', (e) => {
-  const a = e.target.closest('a[href^="#"]');
-  if (!a) return;
-  const target = $(a.getAttribute('href'));
-  if (!target) return;
-  e.preventDefault();
-  lenis ? lenis.scrollTo(target, { offset: -10, duration: 1.4 }) : target.scrollIntoView();
-});
-
-// ── reveals ─────────────────────────────────────────────────
-const io = new IntersectionObserver(
-  (entries) => entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }),
-  { threshold: 0.15, rootMargin: '0px 0px -5% 0px' }
-);
-document.querySelectorAll('.reveal, .work-row, .timeline li, .skill-group').forEach((el) => io.observe(el));
-
-// ── scramble on hover ───────────────────────────────────────
-document.querySelectorAll('[data-scramble]').forEach((el) => {
-  (el.closest('a') || el).addEventListener('pointerenter', () => scramble(el));
-});
-
-// ── pixel cursor ────────────────────────────────────────────
-if (finePointer && !reduced) {
-  const cur = $('#cursor');
-  const label = cur.querySelector('span');
-  document.body.classList.add('has-cursor');
-  let cx = innerWidth / 2, cy = innerHeight / 2, x = cx, y = cy;
-  addEventListener('pointermove', (e) => { cx = e.clientX; cy = e.clientY; }, { passive: true });
-  document.addEventListener('pointerover', (e) => {
-    const t = e.target.closest('a, button, .work-row, #stage, .portrait');
-    cur.classList.toggle('hover', !!t);
-    let l = '';
-    if (t?.id === 'stage') l = 'seed';
-    else if (t?.classList.contains('work-row')) l = t.classList.contains('open') ? 'close' : 'open';
-    else if (t?.classList.contains('portrait')) l = 'resolve';
-    label.textContent = l;
-    cur.classList.toggle('labeled', !!l);
-  });
-  (function move() {
-    x += (cx - x) * 0.3;
-    y += (cy - y) * 0.3;
-    cur.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
-    requestAnimationFrame(move);
-  })();
+// arriving from /lab with a hash (e.g. /#work): jump there once laid out
+if (location.hash) {
+  const t = $(location.hash);
+  if (t) setTimeout(() => t.scrollIntoView(), 50);
 }

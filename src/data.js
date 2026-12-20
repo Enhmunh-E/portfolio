@@ -96,35 +96,65 @@ export const works = [
 ];
 
 // ── Vibe Lab: things being vibecoded right now ──
-// status: 'live' | 'built' | 'wip' | 'next'
-// thumb:  'lilies' | 'life' | 'noise'  (live generative thumbnails, see thumbs.js)
-// url / repo: add links when they exist; null hides the button.
+// Full guide: LAB.md. Each entry:
+//   slug    unique id, used in the URL: /lab/?p=<slug>
+//   status  'live' | 'built' | 'wip' | 'next'
+//   kind    'html' | 'python' | 'external'   (shown as a badge)
+//   thumb   'lilies' | 'life' | 'noise' (generative) OR an image path like '/lab/projects/<slug>/thumb.png'
+//   embed   what runs inside the lab player (an iframe):
+//             your own project  → '/lab/projects/<slug>/index.html'
+//             a deployed site   → 'https://…'  (must allow being framed)
+//           null = no "Run here" button
+//   url     link for "Open ↗" (null hides it)
+//   repo    link for "Source ↗" (null hides it)
 export const vibes = [
   {
+    slug: 'higanbana',
     title: 'Higanbana',
     sub: '彼岸花',
     status: 'live',
+    kind: 'external',
     year: '2026',
     blurb:
       'A moonlit field of white spider lilies rendered as ~1M GPU points. Move through it and the flowers bloom crimson from base to tip, shedding embers.',
     stack: ['Three.js', 'GLSL', 'Bloom', 'Vite'],
     thumb: 'lilies',
+    embed: 'https://higanbana-zeta.vercel.app/',
     url: 'https://higanbana-zeta.vercel.app/',
     repo: null,
   },
   {
+    slug: 'py-life',
+    title: 'PyLife',
+    sub: 'python in the browser',
+    status: 'live',
+    kind: 'python',
+    year: '2026',
+    blurb:
+      "Conway's Game of Life written in plain Python and run client-side by Pyodide — CPython compiled to WebAssembly. No server. Click or drag to draw cells.",
+    stack: ['Python', 'Pyodide', 'WebAssembly'],
+    thumb: 'life',
+    embed: '/lab/projects/py-life/index.html',
+    url: null,
+    repo: null,
+  },
+  {
+    slug: 'emu-os',
     title: 'EMU/OS',
     sub: 'portfolio v2',
     status: 'wip',
+    kind: 'html',
     year: '2026',
     blurb:
       "This site. Conway's Game of Life running as a voxel field on WebGPU, an ASCII renderer of the same simulation, and a dramatic green film grade.",
     stack: ['Three.js', 'WebGPU', 'Canvas2D', 'Lenis'],
-    thumb: 'life',
-    url: '#top',
+    thumb: 'noise',
+    embed: null,
+    url: '/',
     repo: null,
   },
   {
+    slug: 'next',
     title: 'Next drop',
     sub: 'slot open',
     status: 'next',
@@ -132,6 +162,7 @@ export const vibes = [
     blurb: 'The next experiment lands here. Prompted, broken, fixed, shipped.',
     stack: ['???'],
     thumb: 'noise',
+    embed: null,
     url: null,
     repo: null,
   },
@@ -141,8 +172,9 @@ export const vibes = [
 export const vibeLog = [
   '> npm run dev -- higanbana',
   '  1,000,000 petals … bloom shader ok',
+  '> python3 life.py --target=wasm',
+  '  pyodide ready · B3/S23 ok',
   '> rewriting portfolio as cellular automata',
-  '  B3/S23 · voxels · ascii fallback ok',
   '> next experiment: loading…',
 ];
 

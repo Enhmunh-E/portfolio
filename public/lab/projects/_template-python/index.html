@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>My Python experiment</title>
+    <link rel="stylesheet" href="../_shared/lab-project.css" />
+    <script src="https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.js"></script>
+  </head>
+  <body>
+    <main class="wrap">
+      <div id="app">booting python…</div>
+      <pre id="console" class="console"></pre>
+    </main>
+    <script>
+      // Loads Pyodide, installs packages, runs ./main.py. You normally only edit main.py.
+      const PACKAGES = []; // e.g. ['numpy', 'matplotlib']
+      const out = document.getElementById('console');
+      const log = (s) => (out.textContent += s + '\n');
+      (async () => {
+        try {
+          const pyodide = await loadPyodide();
+          pyodide.setStdout({ batched: log });
+          pyodide.setStderr({ batched: log });
+          if (PACKAGES.length) await pyodide.loadPackage(PACKAGES);
+          await pyodide.runPythonAsync(await (await fetch('main.py')).text());
+        } catch (err) { log(String(err)); }
+      })();
+    </script>
+  </body>
+</html>

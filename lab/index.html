@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vibe Lab — Enkhmunkh</title>
+    <meta name="description" content="Enkhmunkh's Vibe Lab: small, fast, strange vibecoded experiments you can run right in the browser." />
+    <meta name="theme-color" content="#0a0e0c" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500;700&family=Silkscreen&display=swap" rel="stylesheet" />
+  </head>
+  <body class="ready page-lab">
+    <canvas id="life-bg" aria-hidden="true"></canvas>
+    <div class="grade" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <header class="nav">
+      <a href="/" class="logo" data-scramble>EMU/26</a>
+      <nav class="nav-links" aria-label="Sections">
+        <a href="/#work" data-scramble>Work</a>
+        <a href="/lab/" class="active" data-scramble>Vibe Lab</a>
+        <a href="/#about" data-scramble>About</a>
+        <a href="/#contact" data-scramble>Contact</a>
+      </nav>
+      <a class="nav-cta" href="/Enkhmunkh-Resume.pdf" target="_blank" rel="noopener"><span data-scramble>Resume</span> ↗</a>
+    </header>
+
+    <main>
+      <section class="lab-hero">
+        <p class="pixel crumbs"><a href="/">EMU/26</a> / <span>Vibe Lab</span></p>
+        <h1 class="lab-title reveal">Vibe <em>Lab</em></h1>
+        <div class="lab-intro">
+          <p class="reveal">What I'm vibecoding right now. Small, fast, strange experiments — prompted, broken, fixed and shipped with AI pair programmers. Anything marked <b>Run here</b> runs inside this page.</p>
+          <div class="terminal reveal">
+            <div class="term-bar pixel"><i></i><i></i><i></i><span>~/vibing — zsh</span></div>
+            <pre id="term"></pre>
+          </div>
+        </div>
+        <div class="lab-stats pixel" id="lab-stats"></div>
+      </section>
+
+      <!-- project player: filled when a project is opened (/lab/?p=slug) -->
+      <section class="player" id="player" hidden aria-live="polite">
+        <div class="player-bar">
+          <button class="pbtn pixel" id="p-close" type="button">← All</button>
+          <div class="player-title">
+            <h2 id="p-title"></h2>
+            <span class="pixel" id="p-meta"></span>
+          </div>
+          <div class="player-actions">
+            <button class="pbtn pixel" id="p-reload" type="button">Reload ⟳</button>
+            <button class="pbtn pixel" id="p-full" type="button">Fullscreen ⤢</button>
+            <a class="pbtn pixel" id="p-open" target="_blank" rel="noopener">New tab ↗</a>
+          </div>
+        </div>
+        <div class="player-frame" id="p-frame">
+          <div class="player-loading pixel" id="p-loading"><pre></pre></div>
+        </div>
+        <p class="player-note" id="p-blurb"></p>
+      </section>
+
+      <section class="section lab-index">
+        <div class="filters pixel" role="group" aria-label="Filter projects" id="filters">
+          <button data-f="all" class="on">All</button>
+          <button data-f="runnable">Runs here</button>
+          <button data-f="python">Python</button>
+          <button data-f="html">HTML</button>
+          <button data-f="wip">In progress</button>
+        </div>
+        <div class="vibes vibes-full" id="vibes"></div>
+      </section>
+    </main>
+
+    <footer class="footer pixel">
+      <span>© <span id="year"></span> Enkhmunkh</span>
+      <span>Vibe Lab · bg gen <b id="foot-gen">0</b></span>
+      <a href="/">← Back home</a>
+    </footer>
+
+    <div class="cursor" id="cursor" aria-hidden="true"><span class="pixel"></span></div>
+    <div class="toast pixel" id="toast" role="status"></div>
+
+    <script type="module" src="/src/lab.js"></script>
+  </body>
+</html>
