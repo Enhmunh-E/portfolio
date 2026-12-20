@@ -10,6 +10,10 @@
   <body>
     <main class="wrap">
       <div id="app">booting python…</div>
+      <details>
+        <summary>main.py</summary>
+        <div id="source"></div>
+      </details>
       <pre id="console" class="console"></pre>
     </main>
     <script>
@@ -23,7 +27,11 @@
           pyodide.setStdout({ batched: log });
           pyodide.setStderr({ batched: log });
           if (PACKAGES.length) await pyodide.loadPackage(PACKAGES);
-          await pyodide.runPythonAsync(await (await fetch('main.py')).text());
+          const src = await (await fetch('main.py')).text();
+          import('../_shared/code-view.js').then(({ mountCode }) =>
+            mountCode(document.getElementById('source'), src, { filename: 'main.py' })
+          );
+          await pyodide.runPythonAsync(src);
         } catch (err) { log(String(err)); }
       })();
     </script>

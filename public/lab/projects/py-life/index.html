@@ -24,7 +24,7 @@
 
       <details>
         <summary>main.py</summary>
-        <pre id="source"></pre>
+        <div id="source"></div>
       </details>
       <pre id="console" class="console"></pre>
     </main>
@@ -37,7 +37,9 @@
       (async () => {
         try {
           const src = await (await fetch('main.py')).text();
-          document.getElementById('source').textContent = src;
+          import('../_shared/code-view.js').then(({ mountCode }) =>
+            mountCode(document.getElementById('source'), src, { filename: 'main.py' })
+          );
 
           const pyodide = await loadPyodide();
           pyodide.setStdout({ batched: log });
